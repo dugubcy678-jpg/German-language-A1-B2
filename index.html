@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Deutschland — Deutsch Trainer (A1–B2)</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:14px}
+    .app{max-width:660px;margin:8px auto;background:#1e293b;border-radius:16px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .brand{font-weight:800;font-size:17px;color:#38bdf8}
+    .status{font-size:12px;background:#0f172a;padding:5px 10px;border-radius:999px;color:#cbd5e1}
+    .levels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .lvl-btn{padding:6px 12px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer}
+    .lvl-btn.active{background:#22c55e;border-color:#22c55e;color:#052e16}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .tab{flex:1;min-width:105px;padding:10px;border:0;border-radius:10px;background:#334155;color:#e2e8f0;font-weight:600;cursor:pointer}
+    .tab.active{background:#38bdf8;color:#0f172a}
+    .panel{display:none}
+    .panel.active{display:block}
+    .tag{display:inline-block;background:#334155;padding:4px 10px;border-radius:999px;font-size:12px}
+    .score{float:right;background:#0f172a;padding:4px 10px;border-radius:999px;font-size:12px;color:#38bdf8}
+    .card-img{width:100%;max-height:190px;object-fit:contain;background:#0f172a;border-radius:12px;margin-top:12px;display:none}
+    .word{font-size:30px;font-weight:700;margin:14px 0 4px}
+    .pron{font-size:15px;color:#38bdf8;margin-bottom:6px}
+    .bn{font-size:18px;color:#e2e8f0;margin-bottom:10px}
+    .ex{background:#0f172a;padding:12px;border-radius:10px;font-size:14px;line-height:1.55}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button.btn{flex:1;min-width:115px;padding:11px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer;background:#38bdf8;color:#0f172a}
+    button.sec{background:#475569;color:#f8fafc}
+    .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .opts.three{grid-template-columns:repeat(3,1fr)}
+    .opt{padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-weight:600;cursor:pointer}
+    .opt.ok{background:#14532d;border-color:#22c55e}
+    .opt.bad{background:#7f1d1d;border-color:#ef4444}
+    .fb{margin-top:12px;font-size:14px;min-height:22px}
+    .slot{min-height:54px;background:#0f172a;border:1px dashed #64748b;border-radius:10px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+    .chip{padding:8px 12px;border-radius:8px;background:#334155;color:#fff;border:0;font-weight:600;cursor:pointer}
+    .err{margin-top:10px;font-size:12px;color:#fca5a5;background:#450a0a;padding:8px 10px;border-radius:8px;display:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="brand">Deutschland Trainer</div>
+      <div class="status" id="data-status">লোড হচ্ছে...</div>
+    </div>
+
+    <div class="levels" id="level-bar">
+      <button class="lvl-btn active" onclick="setLevel('ALL',this)">ALL (A1–B2)</button>
+      <button class="lvl-btn" onclick="setLevel('A1',this)">A1</button>
+      <button class="lvl-btn" onclick="setLevel('A2',this)">A2</button>
+      <button class="lvl-btn" onclick="setLevel('B1',this)">B1</button>
+      <button class="lvl-btn" onclick="setLevel('B2',this)">B2</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('card',this)">কার্ড</button>
+      <button class="tab" onclick="switchTab('article',this)">আর্টিকেল</button>
+      <button class="tab" onclick="switchTab('quiz',this)">কুইজ</button>
+      <button class="tab" onclick="switchTab('build',this)">বাক্য তৈরি</button>
+    </div>
+
+    <div class="panel active" id="p-card">
+      <span class="tag" id="c-lvl">A1</span>
+      <span class="score" id="c-count">1 / 1</span>
+      <img class="card-img" id="c-img" alt="" />
+      <div class="word" id="c-word"></div>
+      <div class="pron" id="c-pron"></div>
+      <div class="bn" id="c-bn"></div>
+      <div class="ex" id="c-ex"></div>
+      <div class="row">
+        <button class="btn" onclick="speakCurrentCard()">🔊 উচ্চারণ</button>
+        <button class="btn sec" onclick="toggleMeaning()">অর্থ লুকাও/দেখাও</button>
+        <button class="btn" onclick="nextCard()">পরের শব্দ →</button>
+      </div>
+    </div>
+
+    <div class="panel" id="p-article">
+      <span class="tag">der / die / das</span>
+      <span class="score" id="a-score">স্কোর: 0</span>
+      <div class="word" id="a-word"></div>
+      <div class="pron" id="a-pron"></div>
+      <div class="bn" id="a-bn"></div>
+      <div class="opts three" id="a-opts"></div>
+      <div class="fb" id="a-fb"></div>
+      <div class="row"><button class="btn" onclick="loadArticleQ()">পরের প্রশ্ন →</button></div>
+    </div>
+
+    <div class="panel" id="p-quiz">
+      <span class="tag">শব্দ ও অর্থ কুইজ</span>
+      <span class="score" id="q-score">স্কোর: 0</span>
+      <div class="word" id="q-bn"></div>
+      <div class="pron" id="q-hint"></div>
+      <div class="opts" id="q-opts"></div>
+      <div class="fb" id="q-fb"></div>
+      <div class="row"><button class="btn" onclick="loadQuizQ()">পরের কুইজ →</button></div>
+    </div>
+
+    <div class="panel" id="p-build">
+      <span class="tag" id="b-cat">বাক্য তৈরি</span>
+      <span class="score" id="b-idx">1 / 1</span>
+      <div class="bn" id="b-bn" style="margin-top:12px"></div>
+      <div class="pron" id="b-pron"></div>
+      <div class="slot" id="b-slot"></div>
+      <div class="opts" id="b-bank" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))"></div>
+      <div class="fb" id="b-fb"></div>
+      <div class="row">
+        <button class="btn sec" onclick="clearSentence()">মুছুন</button>
+        <button class="btn" onclick="checkSentence()">যাচাই করুন</button>
+        <button class="btn sec" onclick="nextSentence()">পরের বাক্য →</button>
+      </div>
+    </div>
+
+    <div class="err" id="err-box"></div>
+  </div>
+
+  <script>
+    const WORD_SOURCES = [
+      { file: "./words-a1.json", lvl: "A1" },
+      { file: "./words-a2.json", lvl: "A2" },
+      { file: "./words-b1.json", lvl: "B1" },
+      { file: "./words-b2.json", lvl: "B2" }
+    ];
+
+    const SENTENCE_SOURCES = [
+      { file: "./sentences.json", lvl: "A1" },
+      { file: "./sentences-a1.json", lvl: "A1" },
+      { file: "./sentences-a2.json", lvl: "A2" },
+      { file: "./sentences-b1.json", lvl: "B1" },
+      { file: "./sentences-b2.json", lvl: "B2" }
+    ];
+
+    const fallbackVocab = [
+      { lvl:"A1", article:"das", word:"Haus", pron:"ডাস হাউস", bn:"বাড়ি / ঘর", de:"Das Haus ist groß.", bne:"বাড়িটি বড়।", img:"" }
+    ];
+
+    const fallbackSentences = [
+      { lvl:"A1", category:"ব্যাকআপ", bn:"আমি পানি পান করি।", pron:"ইখ ট্রিঙ্ক ভাসার", parts:["Ich","trinke","Wasser."], exactGerman:"Ich trinke Wasser." }
+    ];
+
+    let allVocab = [...fallbackVocab];
+    let allSentences = [...fallbackSentences];
+    let activeLevel = "ALL";
+    let vocab = [...allVocab];
+    let sentences = [...allSentences];
+    let ci = 0, showBn = true, aScore = 0, qScore = 0, aTarget = null, qTarget = null, bi = 0, picked = [];
+
+    function normalizeWord(item, defaultLvl){
+      if (!item || typeof item !== "object") return null;
+      const rawWord = (item.word ?? item.german ?? "").toString().trim();
+      if (!rawWord) return null;
+      let article = (item.article ?? "").toString().trim().toLowerCase();
+      let word = rawWord;
+      const match = rawWord.match(/^(der|die|das)\s+(.+)$/i);
+      if (!article && match) {
+        article = match[1].toLowerCase();
+        word = match[2].trim();
+      }
+      const lvl = (item.lvl ?? item.level ?? defaultLvl ?? "A1").toString().toUpperCase();
+      const bn = (item.bn ?? item.bangla ?? "").toString().trim();
+      return {
+        lvl,
+        article,
+        word,
+        pron: (item.pron ?? item.pronunciation ?? "").toString().trim(),
+        bn,
+        de: (item.de ?? item.example_de ?? `${article ? article + " " : ""}${word}.`).toString().trim(),
+        bne: (item.bne ?? item.example_bn ?? bn).toString().trim(),
+        img: (item.img ?? item.image ?? "").toString().trim()
+      };
+    }
+
+    function normalizeSentence(item, defaultLvl){
+      if (!item || typeof item !== "object") return null;
+      let parts = Array.isArray(item.parts) ? item.parts.filter(Boolean) : [];
+      const rawGerman = (item.german ?? item.de ?? "").toString().trim();
+      if (!parts.length && rawGerman) {
+        parts = rawGerman.split(/\s+/).filter(Boolean);
+      }
+      if (!parts.length) return null;
+      return {
+        lvl: (item.lvl ?? item.level ?? defaultLvl ?? "A1").toString().toUpperCase(),
+        category: (item.category ?? "বাক্য তৈরি").toString().trim(),
+        bn: (item.bn ?? item.bangla ?? "").toString().trim(),
+        pron: (item.pron ?? item.pronunciation ?? "").toString().trim(),
+        parts,
+        exactGerman: rawGerman
+      };
+    }
+
+    function setLevel(lvl, el){
+      activeLevel = lvl;
+      document.querySelectorAll(".lvl-btn").forEach(b=>b.classList.remove("active"));
+      el.classList.add("active");
+
+      vocab = lvl === "ALL" ? [...allVocab] : allVocab.filter(x=>x.lvl === lvl);
+      if (!vocab.length) vocab = [...allVocab];
+
+      const filteredS = lvl === "ALL" ? [...allSentences] : allSentences.filter(x=>x.lvl === lvl);
+      sentences = filteredS.length ? filteredS : [...allSentences];
+
+      ci = 0; bi = 0;
+      renderCard();
+      loadArticleQ();
+      loadQuizQ();
+      renderSentence();
+    }
+
+    function switchTab(name, el){
+      document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("p-"+name).classList.add("active");
+    }
+
+    function speak(text){
+      if (!("speechSynthesis" in window) || !text) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      speechSynthesis.speak(u);
+    }
+
+    function speakCurrentCard(){
+      const c = vocab[ci];
+      speak(`${c.article ? c.article + " " : ""}${c.word}`);
+    }
+
+    function renderCard(){
+      const c = vocab[ci];
+      document.getElementById("c-lvl").textContent = c.lvl || "A1";
+      document.getElementById("c-count").textContent = `${ci+1} / ${vocab.length}`;
+      const imgEl = document.getElementById("c-img");
+      if (c.img) {
+        imgEl.src = c.img;
+        imgEl.style.display = "block";
+        imgEl.onerror = () => { imgEl.style.display = "none"; };
+      } else {
+        imgEl.style.display = "none";
+      }
+      document.getElementById("c-word").textContent = `${c.article ? c.article + " " : ""}${c.word}`;
+      document.getElementById("c-pron").textContent = c.pron;
+      document.getElementById("c-bn").textContent = showBn ? c.bn : "••••••";
+      document.getElementById("c-ex").innerHTML = `<strong>DE:</strong> ${c.de}<br><strong>BN:</strong> ${showBn ? c.bne : "••••••"}`;
+    }
+    function toggleMeaning(){ showBn = !showBn; renderCard(); }
+    function nextCard(){ ci = (ci+1)%vocab.length; renderCard(); }
+
+    function loadArticleQ(){
+      const poolWithArt = vocab.filter(x => ["der","die","das"].includes((x.article||"").toLowerCase()));
+      const source = poolWithArt.length ? poolWithArt : vocab;
+      aTarget = source[Math.floor(Math.random()*source.length)];
+      document.getElementById("a-word").textContent = `___ ${aTarget.word}`;
+      document.getElementById("a-pron").textContent = `উচ্চারণ: ${aTarget.pron}`;
+      document.getElementById("a-bn").textContent = `অর্থ: ${aTarget.bn}`;
+      document.getElementById("a-fb").textContent = "";
+      const box = document.getElementById("a-opts");
+      box.innerHTML = "";
+      ["der","die","das"].forEach(art=>{
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = art;
+        b.onclick = ()=>{
+          if(art === (aTarget.article||"").toLowerCase()){
+            aScore++; b.classList.add("ok");
+            document.getElementById("a-fb").textContent = `সঠিক! ${aTarget.article} ${aTarget.word} — ${aTarget.bn}`;
+            speak(`${aTarget.article} ${aTarget.word}`);
+          } else {
+            b.classList.add("bad");
+            document.getElementById("a-fb").textContent = `ভুল। সঠিক উত্তর: ${aTarget.article || "-"} ${aTarget.word}`;
+          }
+          document.getElementById("a-score").textContent = `স্কোর: ${aScore}`;
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function loadQuizQ(){
+      qTarget = vocab[Math.floor(Math.random()*vocab.length)];
+      document.getElementById("q-bn").textContent = qTarget.bn;
+      document.getElementById("q-hint").textContent = "সঠিক জার্মান শব্দটি বেছে নিন";
+      document.getElementById("q-fb").textContent = "";
+      const basePool = allVocab.length >= 4 ? allVocab : vocab;
+      const pool = [...basePool].sort(()=>Math.random()-0.5).slice(0,4);
+      if(!pool.some(x=>x.word===qTarget.word)) pool[0] = qTarget;
+      pool.sort(()=>Math.random()-0.5);
+      const box = document.getElementById("q-opts");
+      box.innerHTML = "";
+      pool.forEach(item=>{
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = `${item.article ? item.article + " " : ""}${item.word}`;
+        b.onclick = ()=>{
+          if(item.word === qTarget.word){
+            qScore++; b.classList.add("ok");
+            document.getElementById("q-fb").textContent = `সঠিক! (${item.pron})`;
+            speak(`${item.article ? item.article + " " : ""}${item.word}`);
+          } else {
+            b.classList.add("bad");
+            document.getElementById("q-fb").textContent = `ভুল। উত্তর: ${qTarget.article ? qTarget.article + " " : ""}${qTarget.word}`;
+          }
+          document.getElementById("q-score").textContent = `স্কোর: ${qScore}`;
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function renderSentence(){
+      const s = sentences[bi];
+      picked = [];
+      document.getElementById("b-cat").textContent = s.category || "বাক্য তৈরি";
+      document.getElementById("b-idx").textContent = `${bi+1} / ${sentences.length}`;
+      document.getElementById("b-bn").textContent = `বাংলা: ${s.bn}`;
+      document.getElementById("b-pron").textContent = `উচ্চারণ: ${s.pron}`;
+      document.getElementById("b-fb").textContent = "";
+      renderSlots();
+      const bank = document.getElementById("b-bank");
+      bank.innerHTML = "";
+      [...s.parts].sort(()=>Math.random()-0.5).forEach(part=>{
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.textContent = part;
+        chip.onclick = ()=>{ picked.push(part); chip.disabled = true; chip.style.opacity = .45; renderSlots(); };
+        bank.appendChild(chip);
+      });
+    }
+    function renderSlots(){
+      const slot = document.getElementById("b-slot");
+      slot.innerHTML = picked.length ? "" : "<span style='color:#94a3b8'>নিচের শব্দগুলো ট্যাপ করে বাক্য বানান...</span>";
+      picked.forEach(p=>{
+        const tag = document.createElement("span");
+        tag.className = "chip";
+        tag.style.background = "#0284c7";
+        tag.textContent = p;
+        slot.appendChild(tag);
+      });
+    }
+    function clearSentence(){ renderSentence(); }
+    function checkSentence(){
+      const s = sentences[bi];
+      const expected = s.exactGerman || (s.parts.length > 3 ? s.parts.slice(0,-1).join(" ") : s.parts.join(" "));
+      const got = picked.join(" ");
+      if(got === expected){ document.getElementById("b-fb").textContent = `দারুণ! সঠিক বাক্য: ${got}`; speak(got); }
+      else { document.getElementById("b-fb").textContent = `আবার চেষ্টা করুন। সঠিক বাক্য: ${expected}`; }
+    }
+    function nextSentence(){ bi = (bi+1)%sentences.length; renderSentence(); }
+
+    async function loadAllData(){
+      const loadedWords = [];
+      const errors = [];
+      for (const src of WORD_SOURCES){
+        try {
+          const res = await fetch(`${src.file}?v=${Date.now()}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const norm = data.map(d => normalizeWord(d, src.lvl)).filter(Boolean);
+            loadedWords.push(...norm);
+          } else {
+            errors.push(`${src.file}: অ্যারে নয়`);
+          }
+        } catch (e) {
+          errors.push(`${src.file}: JSON সিনট্যাক্স ভুল`);
+        }
+      }
+      if (loadedWords.length) allVocab = loadedWords;
+
+      const loadedSentences = [];
+      for (const src of SENTENCE_SOURCES){
+        try {
+          const res = await fetch(`${src.file}?v=${Date.now()}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const norm = data.map(d => normalizeSentence(d, src.lvl)).filter(Boolean);
+            loadedSentences.push(...norm);
+          } else {
+            errors.push(`${src.file}: অ্যারে নয়`);
+          }
+        } catch (e) {
+          errors.push(`${src.file}: বাক্য JSON ভুল`);
+        }
+      }
+      if (loadedSentences.length) allSentences = loadedSentences;
+
+      vocab = [...allVocab];
+      sentences = [...allSentences];
+      ci = 0; bi = 0;
+
+      document.getElementById("data-status").textContent =
+        loadedWords.length
+          ? `শব্দ: ${loadedWords.length}টি | বাক্য: ${loadedSentences.length}টি`
+          : "ব্যাকআপ (1টি)";
+
+      const errBox = document.getElementById("err-box");
+      if (errors.length) {
+        errBox.style.display = "block";
+        errBox.textContent = "JSON সতর্কতা: " + errors.join(" | ");
+      } else {
+        errBox.style.display = "none";
+      }
+
+      renderCard();
+      loadArticleQ();
+      loadQuizQ();
+      renderSentence();
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
